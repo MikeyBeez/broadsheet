@@ -9,7 +9,9 @@ install and nothing compiled. Every line that runs is in this folder and can be 
 
 ## Run it
 
-Browsers only load the program's modules from a web address, not by double-clicking
+**Use it now:** <https://mikeybeez.github.io/broadsheet/>. Nothing to install. Your work stays in your own browser.
+
+To run your own copy, note that browsers only load the program's modules from a web address, not by double-clicking
 `index.html`. From this folder, start any small web server. Python ships with one:
 
 ```
