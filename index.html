@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Broadsheet</title>
+  <link rel="stylesheet" href="css/app.css">
+  <style id="print-size">@page { size: 612pt 792pt; margin: 0; }</style>
+</head>
+<body>
+  <header id="toolbar">
+    <span class="brand">Broadsheet</span>
+    <div class="group">
+      <button data-action="new" title="Start a new document">New</button>
+      <button data-action="open" title="Open a saved document (Ctrl/⌘ O)">Open</button>
+      <button data-action="save" title="Save to your computer (Ctrl/⌘ S)">Save</button>
+    </div>
+    <div class="group">
+      <button data-action="undo" title="Undo (Ctrl/⌘ Z)">Undo</button>
+      <button data-action="redo" title="Redo (Ctrl/⌘ Shift Z)">Redo</button>
+    </div>
+    <div class="group" role="group" aria-label="Tools">
+      <button data-tool="select" title="Select and move (V)">Select</button>
+      <button data-tool="text" title="Text frame (T)">Text</button>
+      <button data-tool="rect" title="Rectangle (R)">Rectangle</button>
+      <button data-tool="ellipse" title="Ellipse (E)">Ellipse</button>
+      <button data-tool="line" title="Line (L)">Line</button>
+      <button data-action="picture" title="Add a picture from your computer">Picture</button>
+    </div>
+    <div class="group">
+      <label class="zoom-label">Zoom
+        <select id="zoom">
+          <option value="0.5">50%</option>
+          <option value="0.75">75%</option>
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+          <option value="2">200%</option>
+          <option value="fit">Fit width</option>
+        </select>
+      </label>
+    </div>
+    <div class="group last">
+      <button data-action="print" class="primary" title="Print, or save as PDF (Ctrl/⌘ P)">Print / PDF</button>
+      <button data-action="help" title="Help and shortcuts">?</button>
+    </div>
+  </header>
+
+  <div id="workspace">
+    <aside id="page-panel" aria-label="Pages">
+      <h3>Pages</h3>
+      <div id="page-list"></div>
+      <div class="page-actions">
+        <button data-action="add-page">Add page</button>
+        <button data-action="dup-page">Duplicate</button>
+        <div class="btnrow">
+          <button data-action="page-up" title="Move this page up">↑</button>
+          <button data-action="page-down" title="Move this page down">↓</button>
+          <button data-action="del-page" class="danger" title="Delete this page">Delete</button>
+        </div>
+      </div>
+    </aside>
+    <main id="canvas">
+      <div id="pages"></div>
+    </main>
+    <aside id="inspector" aria-label="Settings"></aside>
+  </div>
+
+  <footer id="statusbar">
+    <span id="status-msg" role="status"></span>
+    <span id="status-info"></span>
+  </footer>
+
+  <div id="measure" aria-hidden="true"></div>
+  <input type="file" id="open-input" accept=".json,application/json" hidden>
+  <input type="file" id="image-input" accept="image/*" multiple hidden>
+
+  <dialog id="start-dialog">
+    <form method="dialog">
+      <h2>Start something new</h2>
+      <div class="templates">
+        <button value="flyer" class="tpl"><span class="art art-flyer"></span><b>Flyer</b><small>One page with a big headline</small></button>
+        <button value="trifold" class="tpl"><span class="art art-trifold"></span><b>Trifold brochure</b><small>Two sides, folds in three</small></button>
+        <button value="newsletter" class="tpl"><span class="art art-news"></span><b>Newsletter</b><small>Columns that flow across pages</small></button>
+      </div>
+      <fieldset>
+        <legend>Or start with a blank page</legend>
+        <label>Size
+          <select id="blank-size">
+            <option value="letter">Letter (8.5 × 11 in)</option>
+            <option value="legal">Legal (8.5 × 14 in)</option>
+            <option value="tabloid">Tabloid (11 × 17 in)</option>
+            <option value="a4">A4</option>
+            <option value="a5">A5</option>
+            <option value="postcard">Postcard (6 × 4 in)</option>
+            <option value="card">Business card (3.5 × 2 in)</option>
+          </select>
+        </label>
+        <label>Orientation
+          <select id="blank-orient">
+            <option value="portrait">Portrait (tall)</option>
+            <option value="landscape">Landscape (wide)</option>
+          </select>
+        </label>
+        <button value="blank" class="primary">Create blank</button>
+      </fieldset>
+      <div class="dialog-actions"><button value="cancel">Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog">
+    <form method="dialog">
+      <h2>How Broadsheet works</h2>
+      <ul class="help">
+        <li><b>Draw:</b> pick Text, Rectangle, Ellipse or Line, then drag on a page. A click gives a standard size.</li>
+        <li><b>Change:</b> click an item, then use the panel on the right. Drag to move it, drag the small squares to resize. Hold Shift on a corner to keep the shape.</li>
+        <li><b>Type:</b> double-click a text frame, or select it and type in the box on the right.</li>
+        <li><b>Flow text:</b> select a frame, press "Link to next frame…", then click another frame. Text that does not fit runs on into it, even on another page. A red <b>+</b> means text is left over.</li>
+        <li><b>Pictures:</b> press Picture, or drag picture files from your computer onto a page.</li>
+        <li><b>PDF:</b> press Print / PDF and choose "Save as PDF". Guides and red marks never print.</li>
+        <li><b>Your work</b> is kept in this browser as you go. Use Save to keep a file you can open anywhere.</li>
+      </ul>
+      <h3>Keys</h3>
+      <table class="keys">
+        <tr><td>V T R E L</td><td>Select, Text, Rectangle, Ellipse, Line</td></tr>
+        <tr><td>Arrows</td><td>Nudge 1 pt (Shift: ⅛ inch)</td></tr>
+        <tr><td>Delete</td><td>Delete the selected item</td></tr>
+        <tr><td>Ctrl/⌘ Z, Shift Z</td><td>Undo, Redo</td></tr>
+        <tr><td>Ctrl/⌘ C, X, V, D</td><td>Copy, Cut, Paste, Duplicate</td></tr>
+        <tr><td>Ctrl/⌘ S, O, P</td><td>Save, Open, Print</td></tr>
+        <tr><td>Esc</td><td>Cancel, or clear the selection</td></tr>
+      </table>
+      <div class="dialog-actions"><button value="close" class="primary">Got it</button></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
